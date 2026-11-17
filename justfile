@@ -13,5 +13,6 @@ lint:
 # pass --dry-run to report what each stage would reclaim, without deleting
 gc *ARGS:
   ./scripts/cargo-gc {{ ARGS }}
+  ./scripts/nix-gc-roots {{ ARGS }}
   nix-collect-garbage -d {{ ARGS }}
   sudo nix-collect-garbage -d {{ ARGS }}

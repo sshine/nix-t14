@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="${NIX_GC_ROOTS_ROOT:-$HOME/Projects}"
+days="${NIX_GC_ROOTS_DAYS:-30}"
+dry_run=false
+take_all=false
+
+usage() {
+  cat <<USAGE
+usage: nix-gc-roots [-n] [--root DIR] [--days N] [--all]
+
+Offers project-local Nix gc roots under DIR for removal, so that a later
+nix-collect-garbage can reach what they pin. Two kinds are collected:
+
+  result   a 'nix build' output symlink, aged by the symlink's own mtime
+  .direnv  a direnv cache, aged by when its devshell was last rebuilt
+
+Without --all the candidates go through fzf for multi-selection.
+
+  -n, --dry-run   list candidates, remove nothing
+      --root DIR  where to search (default: \$HOME/Projects)
+      --days N    minimum idle age in days (default: 30)
+      --all       take every candidate without prompting
+
+The reported size is the closure each root pins. Much of that is shared
+with the running system and will not come back; the figure ranks roots
+against each other rather than predicting the reclaim.
+USAGE
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -n | --dry-run) dry_run=true; shift ;;
+    --root) root="$2"; shift 2 ;;
+    --days) days="$2"; shift 2 ;;
+    --all) take_all=true; shift ;;
+    -h | --help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+
+for tool in nix nix-store jq; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "nix-gc-roots: $tool is not on PATH" >&2; exit 1; }
+done
+
+[[ -d "$root" ]] || { echo "nix-gc-roots: $root does not exist" >&2; exit 1; }
+
+now=$(date +%s)
+cutoff=$((now - days * 86400))
+
+# Nar sizes come from the Nix database instead of du, which keeps this cheap
+# enough to run on every gc even when a devshell closure is several GiB.
+# A root can point at a path that is already gone, which makes both nix-store
+# and nix path-info exit non-zero; the total over what remains is still right.
+pinned_bytes() {
+  (
+    set +o pipefail
+    sort -u \
+      | xargs -r nix-store -qR 2>/dev/null \
+      | sort -u \
+      | xargs -r nix path-info --json 2>/dev/null \
+      | jq -n '[inputs | .[].narSize] | add // 0'
+  )
+}
+
+human() {
+  awk -v b="$1" 'BEGIN {
+    split("B KiB MiB GiB TiB", u, " "); i = 1
+    while (b >= 1024 && i < 5) { b /= 1024; i++ }
+    printf (i == 1 ? "%d %s" : "%.1f %s"), b, u[i]
+  }'
+}
+
+candidates=()
+
+# A result symlink is reproducible by rerunning nix build, and .direnv is a
+# cache direnv refills on the next cd, so neither needs a confirmation beyond
+# the selection itself.
+while IFS= read -r -d '' link; do
+  mtime=$(stat -c %Y "$link")
+  ((mtime <= cutoff)) || continue
+  bytes=$(printf '%s\n' "$(readlink "$link")" | pinned_bytes)
+  candidates+=("$mtime|$bytes|result|$link")
+done < <(find "$root" -type l \( -name result -o -name 'result-*' \) -lname '/nix/store/*' -print0 2>/dev/null)
+
+while IFS= read -r -d '' dir; do
+  mtime=$(stat -c %Y "$dir")
+  ((mtime <= cutoff)) || continue
+  bytes=$(find "$dir" -type l -lname '/nix/store/*' -printf '%l\n' 2>/dev/null | pinned_bytes)
+  ((bytes > 0)) || continue
+  candidates+=("$mtime|$bytes|.direnv|$dir")
+done < <(find "$root" -type d -name .direnv -prune -print0 2>/dev/null)
+
+if ((${#candidates[@]} == 0)); then
+  echo "nix-gc-roots: no roots idle for $days days under $root"
+  exit 0
+fi
+
+# Biggest first, since that is the order in which they are worth reading.
+mapfile -t sorted < <(printf '%s\n' "${candidates[@]}" | sort -t'|' -k2,2nr)
+
+menu=()
+for row in "${sorted[@]}"; do
+  IFS='|' read -r mtime bytes kind path <<<"$row"
+  menu+=("$(printf '%9s  %5dd  %-7s  %s' "$(human "$bytes")" "$(((now - mtime) / 86400))" "$kind" "${path#"$root"/}")")
+done
+
+if "$dry_run"; then
+  printf '%s\n' "${menu[@]}"
+  total=0
+  for row in "${sorted[@]}"; do total=$((total + $(cut -d'|' -f2 <<<"$row"))); done
+  printf '\nnix-gc-roots: %s pinned by %s idle root(s)\n' "$(human "$total")" "${#sorted[@]}"
+  exit 0
+fi
+
+chosen=()
+if "$take_all"; then
+  chosen=("${sorted[@]}")
+else
+  command -v fzf >/dev/null 2>&1 || { echo "nix-gc-roots: fzf is not on PATH, use --all or --dry-run" >&2; exit 1; }
+  [[ -t 0 ]] || { echo "nix-gc-roots: not a terminal, use --all or --dry-run" >&2; exit 1; }
+  picked=$(printf '%s\n' "${menu[@]}" \
+    | fzf --multi --no-sort --reverse --height=80% \
+          --header='tab selects, enter removes the selected roots, esc keeps everything' \
+    || true)
+  [[ -n "$picked" ]] || { echo "nix-gc-roots: nothing selected"; exit 0; }
+  while IFS= read -r line; do
+    for i in "${!menu[@]}"; do
+      [[ "${menu[$i]}" == "$line" ]] && chosen+=("${sorted[$i]}") && break
+    done
+  done <<<"$picked"
+fi
+
+freed=0
+removed=0
+for row in "${chosen[@]}"; do
+  IFS='|' read -r mtime bytes kind path <<<"$row"
+  if rm -rf -- "$path"; then
+    printf '%9s  removed  %s\n' "$(human "$bytes")" "$path"
+    freed=$((freed + bytes))
+    removed=$((removed + 1))
+  else
+    printf '%9s  could not remove, left alone  %s\n' "$(human "$bytes")" "$path" >&2
+  fi
+done
+
+printf '\nnix-gc-roots: unpinned %s across %s root(s); run nix-collect-garbage to reclaim it\n' \
+  "$(human "$freed")" "$removed"

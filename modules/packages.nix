@@ -14,7 +14,6 @@
         firefox
         thunderbird
         signal-desktop
-        simplex-chat-desktop
         discord
         spotify
         mpv
@@ -34,7 +33,6 @@
         nmap
         ipcalc
 
-        zed-editor
         just
 
         jq

@@ -18,6 +18,7 @@
     llm-agents.inputs.nixpkgs.follows = "nixpkgs";
     llm-agents.inputs.flake-parts.follows = "flake-parts";
     llm-agents.inputs.treefmt-nix.follows = "treefmt-nix";
+    llm-agents.inputs.systems.follows = "nixvim/systems";
 
     # claudebox.url = "github:numtide/claudebox";
     # claudebox.inputs.nixpkgs.follows = "nixpkgs";
@@ -34,6 +35,12 @@
 
     hjem.url = "github:feel-co/hjem";
     hjem.inputs.nixpkgs.follows = "nixpkgs";
+
+    # OpenCode TUI plugin; the repository is not a flake, only source files.
+    opencode-kill-yank-plugin = {
+      url = "github:sshine/opencode-kill-yank-plugin";
+      flake = false;
+    };
 
     treefmt-nix.url = "github:numtide/treefmt-nix";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
@@ -60,6 +67,16 @@
     hashpinner.inputs.import-tree.follows = "import-tree";
     hashpinner.inputs.treefmt-nix.follows = "treefmt-nix";
     hashpinner.inputs.rust-overlay.follows = "rust-overlay";
+    hashpinner.inputs.devshell.follows = "glimt/crate2nix/devshell";
+    hashpinner.inputs.hk-nix.inputs.hk.inputs.flake-utils.follows = "glimt/nix-appimage/flake-utils";
+
+    glimt.url = "github:sshine/glimt";
+    glimt.inputs.nixpkgs.follows = "nixpkgs";
+    glimt.inputs.flake-parts.follows = "flake-parts";
+    glimt.inputs.import-tree.follows = "import-tree";
+    glimt.inputs.dendritic-base.inputs.devshell.follows = "glimt/crate2nix/devshell";
+    glimt.inputs.crate2nix.inputs.cachix.inputs.git-hooks.inputs.gitignore.follows =
+      "glimt/crate2nix/pre-commit-hooks/gitignore";
 
     irciii.url = "github:sshine/irciii";
     irciii.inputs.nixpkgs.follows = "nixpkgs";
@@ -67,6 +84,20 @@
     irciii.inputs.import-tree.follows = "import-tree";
     irciii.inputs.treefmt-nix.follows = "treefmt-nix";
     irciii.inputs.rust-overlay.follows = "rust-overlay";
+
+    skillmgr.url = "github:sshine/skillmgr";
+    skillmgr.inputs.nixpkgs.follows = "nixpkgs";
+    skillmgr.inputs.flake-parts.follows = "flake-parts";
+    skillmgr.inputs.import-tree.follows = "import-tree";
+    skillmgr.inputs.treefmt-nix.follows = "treefmt-nix";
+    skillmgr.inputs.rust-overlay.follows = "rust-overlay";
+
+    # Kokoro-82M text-to-speech, vendored in the skills repository. The repo
+    # is private, so the flake input goes over SSH; `dir` selects the skill's
+    # flake inside it.
+    kokoro-speak.url = "git+ssh://git@github.com/sshine/skills?dir=kokoro-speak";
+    kokoro-speak.inputs.nixpkgs.follows = "nixpkgs";
+    kokoro-speak.inputs.flake-parts.follows = "flake-parts";
   };
 
   outputs =

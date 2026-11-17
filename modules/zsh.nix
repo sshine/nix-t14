@@ -107,7 +107,8 @@
 
           eval "$(atuin init zsh --disable-up-arrow)"
 
-          ${builtins.readFile ../scripts/debug-on-error.zsh}
+          # debug-on-error prompt disabled; to re-enable, source
+          # scripts/debug-on-error.zsh here.
         '';
       };
     };

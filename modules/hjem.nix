@@ -10,6 +10,27 @@
         user = "sshine";
         directory = "/home/sshine";
 
+        # Emacs/readline-style kill/yank for every OpenCode textarea.
+        files.".config/opencode/plugins/kill-yank-plugin".source = inputs.opencode-kill-yank-plugin;
+
+        # The plugin handles ctrl+u itself; disable OpenCode's built-in binding
+        # so the text is not killed twice. Copy instead of symlinking so the
+        # TUI settings editor can write to it; each switch re-seeds it.
+        files.".config/opencode/cli.json" = {
+          type = "copy";
+          clobber = true;
+          permissions = "600";
+          text = builtins.toJSON {
+            "$schema" = "https://opencode.ai/v2/cli.json";
+            keybinds."input.delete.to.line.start" = "none";
+            session = {
+              sidebar = "hide";
+              scrollbar = true;
+              grouping = "auto";
+            };
+          };
+        };
+
         files.".config/kitty/kitty.conf".text = ''
           font_family Meslo
           font_size 14

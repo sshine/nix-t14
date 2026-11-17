@@ -18,6 +18,18 @@
       config.flake.nixosModules.vscodium
       config.flake.nixosModules.direnv
       config.flake.nixosModules.gnome-desktop
+      config.flake.nixosModules.power-policy
+      {
+        services.power-policy = {
+          enable = true;
+          # /var/lib/swapfile lives on the encrypted root. Recompute the offset
+          # if the swapfile is recreated:
+          #   filefrag -v /var/lib/swapfile | awk '$1 == "0:" {print $4}'
+          resumeDevice = "/dev/mapper/cryptroot";
+          resumeOffset = 3606528;
+          swapfile = "/var/lib/swapfile";
+        };
+      }
       config.flake.nixosModules.desktop-fonts
       config.flake.nixosModules.desktop-common
       config.flake.nixosModules.sshd

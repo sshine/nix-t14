@@ -30,16 +30,17 @@
             # The service shells out to these by name and reports them as missing
             # dependencies to the extension rather than linking against anything.
             makeWrapperArgs = [
-              "--prefix PATH : ${
-                final.lib.makeBinPath [
-                  final.ffmpeg
-                  final.util-linux
-                  final.which
-                  final.wl-clipboard
-                  final.xclip
-                  final.xdotool
-                ]
-              }"
+              "--prefix"
+              "PATH"
+              ":"
+              (final.lib.makeBinPath [
+                final.ffmpeg
+                final.util-linux
+                final.which
+                final.wl-clipboard
+                final.xclip
+                final.xdotool
+              ])
             ];
 
             # Upstream leaves the activation path for its install script to rewrite.

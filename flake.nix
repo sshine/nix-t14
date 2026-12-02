@@ -85,12 +85,12 @@
     irciii.inputs.treefmt-nix.follows = "treefmt-nix";
     irciii.inputs.rust-overlay.follows = "rust-overlay";
 
-    skillmgr.url = "github:sshine/skillmgr";
-    skillmgr.inputs.nixpkgs.follows = "nixpkgs";
-    skillmgr.inputs.flake-parts.follows = "flake-parts";
-    skillmgr.inputs.import-tree.follows = "import-tree";
-    skillmgr.inputs.treefmt-nix.follows = "treefmt-nix";
-    skillmgr.inputs.rust-overlay.follows = "rust-overlay";
+    agency-manager.url = "github:sshine/agency-manager";
+    agency-manager.inputs.nixpkgs.follows = "nixpkgs";
+    agency-manager.inputs.flake-parts.follows = "flake-parts";
+    agency-manager.inputs.import-tree.follows = "import-tree";
+    agency-manager.inputs.treefmt-nix.follows = "treefmt-nix";
+    agency-manager.inputs.rust-overlay.follows = "rust-overlay";
 
     # Kokoro-82M text-to-speech, vendored in the skills repository. The repo
     # is private, so the flake input goes over SSH; `dir` selects the skill's

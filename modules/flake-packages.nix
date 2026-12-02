@@ -19,7 +19,7 @@
         (released inputs.walltime-rs).walltime-bin
         (released inputs.hashpinner).hashpinner-bin
         (released inputs.irciii).irciii-bin
-        (released inputs.skillmgr).skillmgr-bin
+        (released inputs.agency-manager).agency-manager-bin
       ];
     };
 }

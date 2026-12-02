@@ -4,92 +4,106 @@
     { pkgs, lib, ... }:
     {
       environment.systemPackages = with pkgs; [
-        screen
-        atuin
+        # terminals
         alacritty
-        kitty
         herdr
-        ffmpeg
+        kitty
+        screen
 
-        firefox
-        thunderbird
-        signal-desktop
-        discord
-        spotify
-        mpv
-
+        # shell
+        atuin
         direnv
+        zsh
+
+        # desktop
+        discord
+        ffmpeg
+        firefox
+        mpv
+        signal-desktop
+        spotify
+        thunderbird
+
+        # wayland
+        brightnessctl
+        dunst
+        fuzzel
         grim
         slurp
         wl-clipboard
-
-        typst
-
-        dnsutils
-        doggo
-        ldns
-        aria2
-        socat
-        nmap
-        ipcalc
-
-        just
-
-        jq
-        fd
-        wget
-        curl
-        gitFull
-        github-cli
-        zsh
-        nnn
-        gnused
-        zip
-        xz
-        unzip
-        p7zip
-        zstd
-        gnutar
-        gnupg
-        ripgrep
-        eza
-        fzf
-        mtr
-        file
-        which
-        tree
-        nix-index
-        htop
-        killall
-
+        wofi
         # hyprland
         # hyprpaper
         # hyprshot
         # waybar
-        fuzzel
-        wofi
 
+        # documents
+        typst
+
+        # networking
+        aria2
+        curl
+        dnsutils
+        doggo
+        ipcalc
+        ldns
+        mtr
+        nmap
+        socat
+        wget
+
+        # development
         gcc
+        gitFull
+        github-cli
+        just
         pkg-config
-
-        parted
-        gptfdisk
-        nixos-generators
         shellcheck
 
-        bottom
-        brightnessctl
-        dunst
-        cloc
+        # files
+        eza
+        fd
+        file
+        fzf
+        gnutar
+        nnn
+        p7zip
+        tree
+        unzip
+        xz
+        zip
+        zstd
 
+        # text
+        bat
+        cloc
+        gnused
+        jq
+        ripgrep
+
+        # system
+        bottom
+        htop
+        killall
+        nix-index
+        which
+
+        # hardware
+        gptfdisk
         minicom
+        parted
         usbutils
 
-        qemu
-        bat
-        nixos-shell
-        passage
+        # security
         age
+        gnupg
+        nono
+        passage
+
+        # virtualization
+        nixos-generators
+        nixos-shell
+        qemu
       ];
 
       nixpkgs.config.allowUnfree = true;

@@ -34,6 +34,7 @@
       config.flake.nixosModules.desktop-common
       config.flake.nixosModules.sshd
       config.flake.nixosModules.avahi-mdns
+      config.flake.nixosModules.printing
       config.flake.nixosModules.tailscale
       config.flake.nixosModules.gitconfig
       config.flake.nixosModules.hjem

@@ -28,6 +28,7 @@
               scrollbar = true;
               grouping = "auto";
             };
+            tabs.mode = "off";
           };
         };
 

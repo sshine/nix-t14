@@ -9,6 +9,7 @@
         atuin
         eza
         git
+        zoxide
         zsh
       ];
 
@@ -106,6 +107,8 @@
           export TERM=xterm-256color
 
           eval "$(atuin init zsh --disable-up-arrow)"
+
+          eval "$(zoxide init zsh --cmd j)"
 
           # debug-on-error prompt disabled; to re-enable, source
           # scripts/debug-on-error.zsh here.

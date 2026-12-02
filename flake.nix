@@ -23,15 +23,15 @@
     # claudebox.url = "github:numtide/claudebox";
     # claudebox.inputs.nixpkgs.follows = "nixpkgs";
     # claudebox.inputs.treefmt-nix.follows = "treefmt-nix";
-    bubblebox.url = "github:nix-tools/bubblebox";
-    bubblebox.inputs.nixpkgs.follows = "nixpkgs";
-    bubblebox.inputs.flake-parts.follows = "flake-parts";
-    # bubblebox merges `import-tree ./nix // { systems = ...; }`, which import-tree
+    # bubblebox.url = "github:nix-tools/bubblebox";
+    # bubblebox.inputs.nixpkgs.follows = "nixpkgs";
+    # bubblebox.inputs.flake-parts.follows = "flake-parts";
+    # # bubblebox merges `import-tree ./nix // { systems = ...; }`, which import-tree
     # #40 broke by returning a module lambda. Held back until bubblebox adapts.
-    bubblebox.inputs.import-tree.url = "github:denful/import-tree/4ebb10ae17d5f1ad366e7aef5b92cb8eecf24f69";
-    bubblebox.inputs.treefmt-nix.follows = "treefmt-nix";
-    bubblebox.inputs.hermes-agent.inputs.nixpkgs.follows = "nixpkgs";
-    bubblebox.inputs.hermes-agent.inputs.flake-parts.follows = "flake-parts";
+    # bubblebox.inputs.import-tree.url = "github:denful/import-tree/4ebb10ae17d5f1ad366e7aef5b92cb8eecf24f69";
+    # bubblebox.inputs.treefmt-nix.follows = "treefmt-nix";
+    # bubblebox.inputs.hermes-agent.inputs.nixpkgs.follows = "nixpkgs";
+    # bubblebox.inputs.hermes-agent.inputs.flake-parts.follows = "flake-parts";
 
     hjem.url = "github:feel-co/hjem";
     hjem.inputs.nixpkgs.follows = "nixpkgs";
